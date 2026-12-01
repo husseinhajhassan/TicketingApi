@@ -11,3 +11,28 @@ Content-Type: application/json
   "name": "Beirut Forum",
   "city": "Beirut"
 }
+
+###
+
+POST {{host}}/api/events
+Content-Type: application/json
+
+{
+  "title": "Spring Theater",
+  "description": "Live Theater",
+  "startsAt": "2027-04-10T18:00:00Z",
+  "ticketPrice": 49.99,
+  "venueId": 1
+}
+
+###
+
+GET {{host}}/api/events
+
+###
+
+GET {{host}}/api/events?page=1&pageSize=2
+
+###
+
+GET {{host}}/api/events/1
