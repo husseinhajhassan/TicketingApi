@@ -1,3 +1,6 @@
 <Solution>
   <Project Path="src/TicketingApi.Api/TicketingApi.Api.csproj" Id="75c0ff65-8fa0-4b85-b2f1-42b840740582" />
+  <Project Path="src/TicketingApi.Application/TicketingApi.Application.csproj" Id="09cb93eb-7402-408f-a110-261d73a939eb" />
+  <Project Path="src/TicketingApi.Domain/TicketingApi.Domain.csproj" Id="9d16d079-162e-46fe-aa5d-e4a28d21252a" />
+  <Project Path="src/TicketingApi.Infrastructure/TicketingApi.Infrastructure.csproj" Id="456a9d66-0772-4774-9f06-7de387186e4d" />
 </Solution>
