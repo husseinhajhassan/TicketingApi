@@ -1,6 +1,13 @@
-@TicketingApi.Api_HostAddress = http://localhost:5227
+@host = https://localhost:7124
 
-GET {{TicketingApi.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+GET {{host}}/api/venues
 
 ###
+
+POST {{host}}/api/venues
+Content-Type: application/json
+
+{
+  "name": "Beirut Forum",
+  "city": "Beirut"
+}

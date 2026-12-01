@@ -1,11 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using TicketingApi.Infrastructure.Data;
+using TicketingApi.Application.Venues;
+using TicketingApi.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddScoped<IVenueService, VenueService>();
 // Add services to the container.
 
 builder.Services.AddControllers();
