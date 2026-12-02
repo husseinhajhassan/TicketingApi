@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TicketingApi.Application.Common;
 using TicketingApi.Application.Events;
+using Microsoft.AspNetCore.Authorization;
 
 namespace TicketingApi.Api.Controllers
 {
@@ -29,6 +30,7 @@ namespace TicketingApi.Api.Controllers
             return ev is null ? NotFound() : Ok(ev);
         }
 
+        [Authorize(Roles = "Organizer,Admin")]
         [HttpPost]
         public async Task<ActionResult<EventDto>> Create(CreateEventRequest request)
         {

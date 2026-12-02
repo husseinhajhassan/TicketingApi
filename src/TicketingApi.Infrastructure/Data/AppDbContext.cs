@@ -13,12 +13,21 @@ namespace TicketingApi.Infrastructure.Data
         public DbSet<Venue> Venues => Set<Venue>();
         public DbSet<Event> Events => Set<Event>();
         public DbSet<Seat> Seats => Set<Seat>();
+        public DbSet<User> Users => Set<User>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Event>()
                 .Property(e => e.TicketPrice)
                 .HasPrecision(18, 2);
+
+            modelBuilder.Entity<User>(u =>
+            {
+                u.Property(x => x.Email).HasMaxLength(256);
+                u.HasIndex(x => x.Email).IsUnique();
+                u.Property(x => x.FullName).HasMaxLength(100);
+                u.Property(x => x.Role).HasConversion<string>().HasMaxLength(20);
+            });
         }
     }
 }

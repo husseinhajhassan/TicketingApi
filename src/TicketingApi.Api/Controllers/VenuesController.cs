@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TicketingApi.Application.Venues;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 
 namespace TicketingApi.Api.Controllers
 {
@@ -22,7 +23,7 @@ namespace TicketingApi.Api.Controllers
             Ok(await _venues.GetAllAsync());
 
 
-
+        [Authorize(Roles = "Organizer,Admin")]
         [HttpPost]
         public async Task<ActionResult<VenueDto>> Create(CreateVenueRequest request)
         {

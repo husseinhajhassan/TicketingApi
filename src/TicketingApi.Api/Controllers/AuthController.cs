@@ -1,0 +1,49 @@
+﻿using FluentValidation;
+using Microsoft.AspNetCore.Mvc;
+using TicketingApi.Application.Auth;
+
+namespace TicketingApi.Api.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class AuthController : ControllerBase
+    {
+        private readonly IAuthService _auth;
+        private readonly IValidator<RegisterRequest> _validator;
+
+        public AuthController(IAuthService auth, IValidator<RegisterRequest> validator)
+        {
+            _auth = auth;
+            _validator = validator;
+        }
+
+        [HttpPost("register")]
+        public async Task<ActionResult<AuthResponse>> Register(RegisterRequest request)
+        {
+            var result = await _validator.ValidateAsync(request);
+            if (!result.IsValid)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+                return ValidationProblem(ModelState);
+            }
+
+            var response = await _auth.RegisterAsync(request);
+            if (response is null)
+                return Conflict(new ProblemDetails { Title = "Email is already registered." });
+
+            return Ok(response);
+        }
+
+        [HttpPost("login")]
+        public async Task<ActionResult<AuthResponse>> Login(LoginRequest request)
+        {
+            var response = await _auth.LoginAsync(request);
+            if (response is null)
+                return Unauthorized(new ProblemDetails { Title = "Invalid email or password." });
+
+            return Ok(response);
+        }
+    }
+
+}
