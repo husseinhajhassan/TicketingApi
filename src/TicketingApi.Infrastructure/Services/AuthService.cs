@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using TicketingApi.Application.Auth;
 using TicketingApi.Domain.Entities;
+using TicketingApi.Infrastructure.Auth;
 using TicketingApi.Infrastructure.Data;
 
 namespace TicketingApi.Infrastructure.Services
@@ -12,11 +15,13 @@ namespace TicketingApi.Infrastructure.Services
     {
         private readonly AppDbContext _db;
         private readonly ITokenService _tokens;
+        private readonly JwtSettings _settings;
 
-        public AuthService(AppDbContext db, ITokenService tokens)
+        public AuthService(AppDbContext db, ITokenService tokens, IOptions<JwtSettings> options)
         {
             _db = db;
             _tokens = tokens;
+            _settings = options.Value;
         }
 
         public async Task<AuthResponse?> RegisterAsync(RegisterRequest request)
@@ -36,7 +41,7 @@ namespace TicketingApi.Infrastructure.Services
             _db.Users.Add(user);
             await _db.SaveChangesAsync();
 
-            return ToResponse(user);
+            return await IssueAsync(user);
         }
 
         public async Task<AuthResponse?> LoginAsync(LoginRequest request)
@@ -47,14 +52,52 @@ namespace TicketingApi.Infrastructure.Services
             if (user is null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
                 return null;
 
-            return ToResponse(user);
+            return await IssueAsync(user);
         }
 
-        private AuthResponse ToResponse(User user)
+        public async Task<AuthResponse?> RefreshAsync(string refreshToken)
         {
-            var (token, expires) = _tokens.CreateToken(user);
-            return new AuthResponse(token, expires, user.Email, user.Role.ToString());
-        }
-    }
+            var hash = Hash(refreshToken);
+            var stored = await _db.RefreshTokens
+                .Include(t => t.User)
+                .FirstOrDefaultAsync(t => t.TokenHash == hash);
 
+            if (stored is null || !stored.IsActive)
+                return null;
+
+            stored.RevokedAt = DateTime.UtcNow; // rotation: the old token is used up
+            return await IssueAsync(stored.User); // saves the revoke and the new token together
+        }
+
+        public async Task LogoutAsync(string refreshToken)
+        {
+            var hash = Hash(refreshToken);
+            var stored = await _db.RefreshTokens.FirstOrDefaultAsync(t => t.TokenHash == hash);
+
+            if (stored is null || stored.RevokedAt is not null)
+                return;
+
+            stored.RevokedAt = DateTime.UtcNow;
+            await _db.SaveChangesAsync();
+        }
+
+        private async Task<AuthResponse> IssueAsync(User user)
+        {
+            var (accessToken, expires) = _tokens.CreateToken(user);
+
+            var rawRefreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+            _db.RefreshTokens.Add(new RefreshToken
+            {
+                UserId = user.Id,
+                TokenHash = Hash(rawRefreshToken),
+                ExpiresAt = DateTime.UtcNow.AddDays(_settings.RefreshTokenExpiryDays)
+            });
+            await _db.SaveChangesAsync();
+
+            return new AuthResponse(accessToken, expires, rawRefreshToken, user.Email, user.Role.ToString());
+        }
+
+        private static string Hash(string token) =>
+            Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+    }
 }

@@ -44,6 +44,24 @@ namespace TicketingApi.Api.Controllers
 
             return Ok(response);
         }
+
+        [HttpPost("refresh")]
+        public async Task<ActionResult<AuthResponse>> Refresh(RefreshRequest request)
+        {
+            var response = await _auth.RefreshAsync(request.RefreshToken);
+            if (response is null)
+                return Unauthorized(new ProblemDetails { Title = "Invalid or expired refresh token." });
+
+            return Ok(response);
+        }
+
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout(RefreshRequest request)
+        {
+            await _auth.LogoutAsync(request.RefreshToken);
+            return NoContent();
+        }
+
     }
 
 }

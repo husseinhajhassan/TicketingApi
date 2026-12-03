@@ -70,3 +70,23 @@ Authorization: Bearer {{token}}
   "name": "Protected Venue",
   "city": "Beirut"
 }
+
+###
+
+@refreshToken = IUCrC5i0f10Ky778ujgWfehwGtmgdOh9ouwog1Aa0bHQn28At/o4WqHZ7zfmrulyBYb/hZzdpiy1VLMcCQGMwg==
+
+POST {{host}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+###
+
+POST {{host}}/api/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}

@@ -6,6 +6,7 @@ namespace TicketingApi.Application.Auth
 {
     public record RegisterRequest(string Email, string Password, string FullName);
     public record LoginRequest(string Email, string Password);
-    public record AuthResponse(string Token, DateTime ExpiresAt, string Email, string Role);
+    public record RefreshRequest(string RefreshToken);
+    public record AuthResponse(string Token, DateTime ExpiresAt, string RefreshToken, string Email, string Role);
 
 }

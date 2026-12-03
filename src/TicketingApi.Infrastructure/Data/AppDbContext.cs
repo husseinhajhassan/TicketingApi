@@ -14,6 +14,7 @@ namespace TicketingApi.Infrastructure.Data
         public DbSet<Event> Events => Set<Event>();
         public DbSet<Seat> Seats => Set<Seat>();
         public DbSet<User> Users => Set<User>();
+        public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -27,6 +28,13 @@ namespace TicketingApi.Infrastructure.Data
                 u.HasIndex(x => x.Email).IsUnique();
                 u.Property(x => x.FullName).HasMaxLength(100);
                 u.Property(x => x.Role).HasConversion<string>().HasMaxLength(20);
+            });
+
+            modelBuilder.Entity<RefreshToken>(t =>
+            {
+                t.Property(x => x.TokenHash).HasMaxLength(100);
+                t.HasIndex(x => x.TokenHash).IsUnique();
+                t.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId);
             });
         }
     }
