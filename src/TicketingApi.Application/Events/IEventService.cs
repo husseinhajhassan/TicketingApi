@@ -9,7 +9,8 @@ namespace TicketingApi.Application.Events
     {
         Task<PagedResult<EventDto>> GetAsync(EventQuery query);
         Task<EventDto?> GetByIdAsync(int id);
-        Task<EventDto?> CreateAsync(CreateEventRequest request); // null if the venue doesn't exist
+        Task<EventDto?> CreateAsync(CreateEventRequest request, int organizerId); // null if the venue doesn't exist
+        Task<ServiceResult> UpdateAsync(int id, UpdateEventRequest request, int userId, bool isAdmin);
+        Task<ServiceResult> DeleteAsync(int id, int userId, bool isAdmin);
     }
-
 }

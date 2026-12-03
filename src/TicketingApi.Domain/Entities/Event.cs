@@ -11,8 +11,10 @@ namespace TicketingApi.Domain.Entities
         public string? Description { get; set; }
         public DateTime StartsAt { get; set; }
         public decimal TicketPrice { get; set; }
-
         public int VenueId { get; set; }
         public Venue Venue { get; set; } = null!;
+        public int OrganizerId { get; set; }
+        public User Organizer { get; set; } = null!;
+
     }
 }

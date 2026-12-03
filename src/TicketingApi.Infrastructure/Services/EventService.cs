@@ -51,7 +51,7 @@ namespace TicketingApi.Infrastructure.Services
                     e.TicketPrice, e.VenueId, e.Venue.Name))
                 .FirstOrDefaultAsync();
 
-        public async Task<EventDto?> CreateAsync(CreateEventRequest request)
+        public async Task<EventDto?> CreateAsync(CreateEventRequest request, int organizerId)
         {
             var venue = await _db.Venues.FindAsync(request.VenueId);
             if (venue is null) return null;
@@ -62,7 +62,8 @@ namespace TicketingApi.Infrastructure.Services
                 Description = request.Description,
                 StartsAt = request.StartsAt,
                 TicketPrice = request.TicketPrice,
-                VenueId = venue.Id
+                VenueId = venue.Id,
+                OrganizerId = organizerId
             };
             _db.Events.Add(ev);
             await _db.SaveChangesAsync();
@@ -70,6 +71,32 @@ namespace TicketingApi.Infrastructure.Services
             return new EventDto(ev.Id, ev.Title, ev.Description, ev.StartsAt,
                 ev.TicketPrice, ev.VenueId, venue.Name);
         }
-    }
 
+        public async Task<ServiceResult> UpdateAsync(int id, UpdateEventRequest request, int userId, bool isAdmin)
+        {
+            var ev = await _db.Events.FindAsync(id);
+            if (ev is null) return ServiceResult.NotFound;
+            if (!isAdmin && ev.OrganizerId != userId) return ServiceResult.Forbidden;
+
+            ev.Title = request.Title;
+            ev.Description = request.Description;
+            ev.StartsAt = request.StartsAt;
+            ev.TicketPrice = request.TicketPrice;
+            await _db.SaveChangesAsync();
+
+            return ServiceResult.Success;
+        }
+
+        public async Task<ServiceResult> DeleteAsync(int id, int userId, bool isAdmin)
+        {
+            var ev = await _db.Events.FindAsync(id);
+            if (ev is null) return ServiceResult.NotFound;
+            if (!isAdmin && ev.OrganizerId != userId) return ServiceResult.Forbidden;
+
+            _db.Events.Remove(ev);
+            await _db.SaveChangesAsync();
+
+            return ServiceResult.Success;
+        }
+    }
 }

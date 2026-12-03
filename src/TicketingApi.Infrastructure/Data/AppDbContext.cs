@@ -22,6 +22,12 @@ namespace TicketingApi.Infrastructure.Data
                 .Property(e => e.TicketPrice)
                 .HasPrecision(18, 2);
 
+            modelBuilder.Entity<Event>()
+                .HasOne(e => e.Organizer)
+                .WithMany()
+                .HasForeignKey(e => e.OrganizerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             modelBuilder.Entity<User>(u =>
             {
                 u.Property(x => x.Email).HasMaxLength(256);

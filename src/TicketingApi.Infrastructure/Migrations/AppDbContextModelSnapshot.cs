@@ -33,6 +33,9 @@ namespace TicketingApi.Infrastructure.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("OrganizerId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("StartsAt")
                         .HasColumnType("datetime2");
 
@@ -48,6 +51,8 @@ namespace TicketingApi.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrganizerId");
 
                     b.HasIndex("VenueId");
 
@@ -175,11 +180,19 @@ namespace TicketingApi.Infrastructure.Migrations
 
             modelBuilder.Entity("TicketingApi.Domain.Entities.Event", b =>
                 {
+                    b.HasOne("TicketingApi.Domain.Entities.User", "Organizer")
+                        .WithMany()
+                        .HasForeignKey("OrganizerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("TicketingApi.Domain.Entities.Venue", "Venue")
                         .WithMany("Events")
                         .HasForeignKey("VenueId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Organizer");
 
                     b.Navigation("Venue");
                 });

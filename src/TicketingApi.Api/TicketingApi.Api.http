@@ -4,38 +4,21 @@ GET {{host}}/api/venues
 
 ###
 
-POST {{host}}/api/venues
-Content-Type: application/json
-
-{
-  "name": "Beirut Forum",
-  "city": "Beirut"
-}
+GET {{host}}/api/events
 
 ###
 
 POST {{host}}/api/events
 Content-Type: application/json
+Authorization: Bearer {{token1}}
 
 {
-  "title": "Spring Theater",
-  "description": "Live Theater",
-  "startsAt": "2027-04-10T18:00:00Z",
-  "ticketPrice": 49.99,
+  "title": "Summer Jazz Night",
+  "description": "Live jazz",
+  "startsAt": "2027-06-15T20:00:00Z",
+  "ticketPrice": 45.50,
   "venueId": 1
 }
-
-###
-
-GET {{host}}/api/events
-
-###
-
-GET {{host}}/api/events?page=1&pageSize=2
-
-###
-
-GET {{host}}/api/events/1
 
 ###
 
@@ -43,9 +26,9 @@ POST {{host}}/api/auth/register
 Content-Type: application/json
 
 {
-  "email": "husseinhajhassan76@gmail.com",
-  "password": "Password123",
-  "fullName": "Test Organizer"
+  "email": "organizer2@test.com",
+  "password": "Password1234",
+  "fullName": "Test Organizer2"
 }
 
 ###
@@ -54,13 +37,14 @@ POST {{host}}/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "husseinhajhassan76@gmail.com",
+  "email": "organizer@test.com",
   "password": "Password123"
 }
 
 ###
 
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJodXNzZWluaGFqaGFzc2FuNzZAZ21haWwuY29tIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiT3JnYW5pemVyIiwiZXhwIjoxNzk2MjQ2NTQ3LCJpc3MiOiJUaWNrZXRpbmdBcGkiLCJhdWQiOiJUaWNrZXRpbmdBcGlDbGllbnRzIn0.8CIRafryIWJcrwQh1e3L9xG-3BGFxNYswNcIeRipE1I
+@token1 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjIiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJvcmdhbml6ZXJAdGVzdC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJPcmdhbml6ZXIiLCJleHAiOjE3OTYzMzcyNzAsImlzcyI6IlRpY2tldGluZ0FwaSIsImF1ZCI6IlRpY2tldGluZ0FwaUNsaWVudHMifQ.FmofaEtkP-qVIiedIwmhP30iu1SSdSdwrt1VhWzkUE4
+@token2 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjMiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJvcmdhbml6ZXIyQHRlc3QuY29tIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiT3JnYW5pemVyIiwiZXhwIjoxNzk2MzM2Mjc0LCJpc3MiOiJUaWNrZXRpbmdBcGkiLCJhdWQiOiJUaWNrZXRpbmdBcGlDbGllbnRzIn0.qg2wSxPt3JAiPErCRDOao7QmrVSXQorjkhPRihY6jz8
 
 POST {{host}}/api/venues
 Content-Type: application/json
@@ -70,6 +54,24 @@ Authorization: Bearer {{token}}
   "name": "Protected Venue",
   "city": "Beirut"
 }
+
+###
+
+PUT {{host}}/api/events/4
+Content-Type: application/json
+Authorization: Bearer {{token2}}
+
+{
+  "title": "Updated Jazz Night",
+  "description": "New description",
+  "startsAt": "2027-07-01T20:00:00Z",
+  "ticketPrice": 50
+}
+
+###
+
+DELETE {{host}}/api/events/4
+Authorization: Bearer {{token2}}
 
 ###
 
