@@ -11,5 +11,7 @@ namespace TicketingApi.Application.Reservations
             CreateReservationRequest request, int userId);
 
         Task<List<ReservationDto>> GetMineAsync(int userId);
+
+        Task<ServiceResult> CancelAsync(int reservationId, int userId);
     }
 }

@@ -51,5 +51,18 @@ namespace TicketingApi.Api.Controllers
         [HttpGet("my")]
         public async Task<ActionResult<List<ReservationDto>>> GetMine() =>
             Ok(await _reservations.GetMineAsync(CurrentUserId));
+
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Cancel(int id)
+        {
+            var result = await _reservations.CancelAsync(id, CurrentUserId);
+            return result switch
+            {
+                ServiceResult.NotFound => NotFound(),
+                ServiceResult.Conflict => Conflict(new ProblemDetails
+                { Title = "Only a held reservation can be cancelled." }),
+                _ => NoContent()
+            };
+        }
     }
 }

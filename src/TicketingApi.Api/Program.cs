@@ -12,6 +12,8 @@ using TicketingApi.Application.Venues;
 using TicketingApi.Infrastructure.Auth;
 using TicketingApi.Infrastructure.Data;
 using TicketingApi.Infrastructure.Services;
+using TicketingApi.Application.Payments;
+using TicketingApi.Infrastructure.Payments;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +24,8 @@ builder.Services.AddScoped<IVenueService, VenueService>();
 builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<ISeatService, SeatService>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
+builder.Services.AddScoped<IPaymentGateway, MockPaymentGateway>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
 
 builder.Services.AddValidatorsFromAssemblyContaining<CreateVenueRequestValidator>();
 // Add services to the container.

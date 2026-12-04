@@ -16,6 +16,7 @@ namespace TicketingApi.Infrastructure.Data
         public DbSet<User> Users => Set<User>();
         public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
         public DbSet<Reservation> Reservations => Set<Reservation>();
+        public DbSet<Payment> Payments => Set<Payment>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -65,6 +66,15 @@ namespace TicketingApi.Infrastructure.Data
                     .HasFilter("[Status] IN ('Held', 'Confirmed')");
 
                 r.HasIndex(x => x.UserId);
+            });
+
+            modelBuilder.Entity<Payment>(p =>
+            {
+                p.Property(x => x.Amount).HasPrecision(18, 2);
+                p.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+                p.Property(x => x.Reference).HasMaxLength(100);
+                p.HasOne(x => x.Reservation).WithMany().HasForeignKey(x => x.ReservationId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
         }
     }

@@ -78,5 +78,19 @@ namespace TicketingApi.Infrastructure.Services
                     r.Id, r.EventId, r.SeatId, r.Seat.Row, r.Seat.Number,
                     r.Status.ToString(), r.HeldUntil))
                 .ToListAsync();
+
+        public async Task<ServiceResult> CancelAsync(int reservationId, int userId)
+        {
+            var reservation = await _db.Reservations
+                .FirstOrDefaultAsync(r => r.Id == reservationId && r.UserId == userId);
+            if (reservation is null) return ServiceResult.NotFound;
+            if (reservation.Status != ReservationStatus.Held) return ServiceResult.Conflict;
+
+            reservation.Status = ReservationStatus.Cancelled;
+            try { await _db.SaveChangesAsync(); }
+            catch (DbUpdateConcurrencyException) { return ServiceResult.Conflict; }
+
+            return ServiceResult.Success;
+        }
     }
 }
