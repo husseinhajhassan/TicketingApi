@@ -4,5 +4,5 @@ using System.Text;
 
 namespace TicketingApi.Application.Common
 {
-    public enum ServiceResult { Success, NotFound, Forbidden }
+    public enum ServiceResult { Success, NotFound, Forbidden, Conflict }
 }

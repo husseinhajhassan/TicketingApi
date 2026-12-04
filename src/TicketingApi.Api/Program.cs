@@ -1,15 +1,16 @@
-using Microsoft.EntityFrameworkCore;
-using TicketingApi.Infrastructure.Data;
-using TicketingApi.Application.Venues;
-using TicketingApi.Infrastructure.Services;
 using FluentValidation;
-using TicketingApi.Api.Middleware;
-using TicketingApi.Application.Events;
-using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using TicketingApi.Api.Middleware;
 using TicketingApi.Application.Auth;
+using TicketingApi.Application.Events;
+using TicketingApi.Application.Seats;
+using TicketingApi.Application.Venues;
 using TicketingApi.Infrastructure.Auth;
+using TicketingApi.Infrastructure.Data;
+using TicketingApi.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +19,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<IVenueService, VenueService>();
 builder.Services.AddScoped<IEventService, EventService>();
+builder.Services.AddScoped<ISeatService, SeatService>();
 
 builder.Services.AddValidatorsFromAssemblyContaining<CreateVenueRequestValidator>();
 // Add services to the container.

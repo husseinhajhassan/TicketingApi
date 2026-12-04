@@ -42,6 +42,12 @@ namespace TicketingApi.Infrastructure.Data
                 t.HasIndex(x => x.TokenHash).IsUnique();
                 t.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId);
             });
+
+            modelBuilder.Entity<Seat>(s =>
+            {
+                s.Property(x => x.Row).HasMaxLength(5);
+                s.HasIndex(x => new { x.VenueId, x.Row, x.Number }).IsUnique();
+            });
         }
     }
 }
