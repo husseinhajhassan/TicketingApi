@@ -26,9 +26,9 @@ POST {{host}}/api/auth/register
 Content-Type: application/json
 
 {
-  "email": "Customer@test.com",
+  "email": "Customer2@test.com",
   "password": "Password123",
-  "fullName": "Test Customer"
+  "fullName": "Test Customer2"
 }
 
 ###
@@ -37,14 +37,14 @@ POST {{host}}/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "organizer@test.com",
+  "email": "Customer@test.com",
   "password": "Password123"
 }
 
 ###
 
-@token1 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjIiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJvcmdhbml6ZXJAdGVzdC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJPcmdhbml6ZXIiLCJleHAiOjE3OTY0MDk2MDQsImlzcyI6IlRpY2tldGluZ0FwaSIsImF1ZCI6IlRpY2tldGluZ0FwaUNsaWVudHMifQ.4tgNd9EmfVw_xQSB1xmUGYb9s-lucUVq17Nmg9IEIX8
-@token2 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjQiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJjdXN0b21lckB0ZXN0LmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IkN1c3RvbWVyIiwiZXhwIjoxNzk2NDA5OTAzLCJpc3MiOiJUaWNrZXRpbmdBcGkiLCJhdWQiOiJUaWNrZXRpbmdBcGlDbGllbnRzIn0.D91BflejCkMCUfAPZoqsYOze2h5EHqPTej-aR9RGVaM
+@token1 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjQiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJjdXN0b21lckB0ZXN0LmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IkN1c3RvbWVyIiwiZXhwIjoxNzk2NDExNDYzLCJpc3MiOiJUaWNrZXRpbmdBcGkiLCJhdWQiOiJUaWNrZXRpbmdBcGlDbGllbnRzIn0.ETxPxcL9L13E7q-PwsURKdFX2r-4Df6rsbtuPGv_JRA
+@token2 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjUiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJjdXN0b21lcjJAdGVzdC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJDdXN0b21lciIsImV4cCI6MTc5NjQxMTQ5MiwiaXNzIjoiVGlja2V0aW5nQXBpIiwiYXVkIjoiVGlja2V0aW5nQXBpQ2xpZW50cyJ9.aed13Fg6jkEqHEprsTlICklcthH1uHhIjOCxDHtO244
 
 POST {{host}}/api/venues
 Content-Type: application/json
@@ -87,6 +87,22 @@ Authorization: Bearer {{token1}}
 ###
 
 GET {{host}}/api/venues/1/seats
+
+###
+
+POST {{host}}/api/reservations
+Content-Type: application/json
+Authorization: Bearer {{token2}}
+
+{
+  "eventId": 5,
+  "seatId": 1
+}
+
+###
+
+GET {{host}}/api/reservations/my
+Authorization: Bearer {{token1}}
 
 ###
 

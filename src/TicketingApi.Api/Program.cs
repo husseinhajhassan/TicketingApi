@@ -6,6 +6,7 @@ using System.Text;
 using TicketingApi.Api.Middleware;
 using TicketingApi.Application.Auth;
 using TicketingApi.Application.Events;
+using TicketingApi.Application.Reservations;
 using TicketingApi.Application.Seats;
 using TicketingApi.Application.Venues;
 using TicketingApi.Infrastructure.Auth;
@@ -20,6 +21,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IVenueService, VenueService>();
 builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<ISeatService, SeatService>();
+builder.Services.AddScoped<IReservationService, ReservationService>();
 
 builder.Services.AddValidatorsFromAssemblyContaining<CreateVenueRequestValidator>();
 // Add services to the container.

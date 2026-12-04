@@ -15,6 +15,7 @@ namespace TicketingApi.Infrastructure.Data
         public DbSet<Seat> Seats => Set<Seat>();
         public DbSet<User> Users => Set<User>();
         public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+        public DbSet<Reservation> Reservations => Set<Reservation>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -47,6 +48,23 @@ namespace TicketingApi.Infrastructure.Data
             {
                 s.Property(x => x.Row).HasMaxLength(5);
                 s.HasIndex(x => new { x.VenueId, x.Row, x.Number }).IsUnique();
+            });
+
+            modelBuilder.Entity<Reservation>(r =>
+            {
+                r.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+                r.Property(x => x.RowVersion).IsRowVersion();
+
+                r.HasOne(x => x.Event).WithMany().HasForeignKey(x => x.EventId).OnDelete(DeleteBehavior.Restrict);
+                r.HasOne(x => x.Seat).WithMany().HasForeignKey(x => x.SeatId).OnDelete(DeleteBehavior.Restrict);
+                r.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+
+                // The double-booking guard: one active reservation per seat per event.
+                r.HasIndex(x => new { x.EventId, x.SeatId })
+                    .IsUnique()
+                    .HasFilter("[Status] IN ('Held', 'Confirmed')");
+
+                r.HasIndex(x => x.UserId);
             });
         }
     }
