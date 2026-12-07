@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using TicketingApi.Application.Auth;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace TicketingApi.Api.Controllers
 {
@@ -17,6 +18,7 @@ namespace TicketingApi.Api.Controllers
             _validator = validator;
         }
 
+        [EnableRateLimiting("auth")]
         [HttpPost("register")]
         public async Task<ActionResult<AuthResponse>> Register(RegisterRequest request)
         {
@@ -35,6 +37,7 @@ namespace TicketingApi.Api.Controllers
             return Ok(response);
         }
 
+        [EnableRateLimiting("auth")]
         [HttpPost("login")]
         public async Task<ActionResult<AuthResponse>> Login(LoginRequest request)
         {
@@ -45,6 +48,7 @@ namespace TicketingApi.Api.Controllers
             return Ok(response);
         }
 
+        [EnableRateLimiting("auth")]
         [HttpPost("refresh")]
         public async Task<ActionResult<AuthResponse>> Refresh(RefreshRequest request)
         {

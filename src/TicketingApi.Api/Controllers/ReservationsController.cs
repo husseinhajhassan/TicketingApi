@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TicketingApi.Application.Common;
 using TicketingApi.Application.Reservations;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace TicketingApi.Api.Controllers
 {
@@ -24,6 +25,7 @@ namespace TicketingApi.Api.Controllers
 
         private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
+        [EnableRateLimiting("booking")]
         [HttpPost]
         public async Task<IActionResult> Reserve(CreateReservationRequest request)
         {
