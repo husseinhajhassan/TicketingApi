@@ -37,13 +37,13 @@ POST {{host}}/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "Customer2@test.com",
+  "email": "organizer@test.com",
   "password": "Password123"
 }
 
 ###
 
-@token1 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjUiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJjdXN0b21lcjJAdGVzdC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJDdXN0b21lciIsImV4cCI6MTc5NjQxNzA1MywiaXNzIjoiVGlja2V0aW5nQXBpIiwiYXVkIjoiVGlja2V0aW5nQXBpQ2xpZW50cyJ9.6v27cX6Lq2I6kK3rOX-l_KH1e6G3lBEIX2v6h-IPFaE
+@token1 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjIiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJvcmdhbml6ZXJAdGVzdC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJPcmdhbml6ZXIiLCJleHAiOjE3OTY2ODAyMDMsImlzcyI6IlRpY2tldGluZ0FwaSIsImF1ZCI6IlRpY2tldGluZ0FwaUNsaWVudHMifQ.VDAoQZdc6p2Jevqa2LwOKm5Js3qkOXlvMfSgruBsxWg
 @token2 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjUiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJjdXN0b21lcjJAdGVzdC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJDdXN0b21lciIsImV4cCI6MTc5NjY3NjA4NSwiaXNzIjoiVGlja2V0aW5nQXBpIiwiYXVkIjoiVGlja2V0aW5nQXBpQ2xpZW50cyJ9.dmosTFee-vy1r5d5dWjGO6QEYuxL0fh3weDwgwl0h_s
 
 POST {{host}}/api/venues
@@ -57,9 +57,9 @@ Authorization: Bearer {{token}}
 
 ###
 
-PUT {{host}}/api/events/4
+PUT {{host}}/api/events/5
 Content-Type: application/json
-Authorization: Bearer {{token2}}
+Authorization: Bearer {{token1}}
 
 {
   "title": "Updated Jazz Night",

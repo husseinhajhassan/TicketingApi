@@ -12,6 +12,7 @@ Users browse events, hold a seat for 10 minutes, then pay (mock gateway) to conf
 - Double-booking protection, proven by a concurrency test
 - FluentValidation and a global exception handler (ProblemDetails responses)
 - Background jobs (Hangfire): expire stale holds every minute, queue confirmation emails, clean up old refresh tokens
+- Redis caching for the event list (60 second TTL, version-key invalidation) and rate limiting on auth and booking endpoints
 
 ## Tech stack
 ASP.NET Core Web API, EF Core, SQL Server, FluentValidation, BCrypt, JWT Bearer, xUnit
@@ -31,6 +32,8 @@ Layered solution under `src/`:
 - **Authorization:** ownership checks live in the service layer, not the controllers.
 - **Payments:** `IPaymentGateway` is an interface, so the mock can be replaced by a real provider. Token `tok_success` succeeds and any other token is declined.
 - **Background jobs:** Hangfire stores jobs in SQL Server. Emails are queued after the payment commits, so a slow or failing email never blocks or breaks a payment. The expiry job is one bulk UPDATE, and `RowVersion` makes a concurrent payment fail safely instead of confirming an expired hold.
+- **Caching:** the event list is cached in Redis through a decorator around `EventService`. Keys include a version that changes on every create, update or delete, so stale entries are never read and simply expire. If Redis is unavailable, requests fall back to the database.
+- **Rate limiting:** built-in ASP.NET Core fixed-window limiters, per IP for auth endpoints and per user for booking.
 
 ## Running locally
 Requirements: .NET 10 SDK, SQL Server LocalDB (comes with Visual Studio).
@@ -46,6 +49,7 @@ Requirements: .NET 10 SDK, SQL Server LocalDB (comes with Visual Studio).
    ```
 4. Run the API and open `/openapi/v1.json`, or use `src/TicketingApi.Api/TicketingApi.Api.http`.
 5. In Development, the Hangfire dashboard is at `/hangfire`. It shows the recurring jobs and the background jobs that have run.
+6. Start Redis with: docker run -d --name ticketing-redis -p 6379:6379 redis:7.
 
 New users register as Customers. To create an organizer, update the role in the database:
 ```sql
@@ -75,7 +79,7 @@ The concurrency test uses a separate `TicketingDb_Tests` LocalDB database.
 
 ## Roadmap
 - [x] Background jobs (Hangfire): expire old holds, confirmation emails
-- [ ] Redis caching and rate limiting
+- [x] Redis caching and rate limiting
 - [ ] Serilog logging
 - [ ] More unit and integration tests
 - [ ] Docker and docker-compose

@@ -22,6 +22,7 @@ using TicketingApi.Infrastructure.Notifications;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Caching.Distributed;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,7 +30,17 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<IVenueService, VenueService>();
-builder.Services.AddScoped<IEventService, EventService>();
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration.GetConnectionString("Redis");
+    options.InstanceName = "TicketingApi:";
+});
+
+builder.Services.AddScoped<EventService>();
+builder.Services.AddScoped<IEventService>(sp => new CachedEventService(
+    sp.GetRequiredService<EventService>(),
+    sp.GetRequiredService<IDistributedCache>(),
+    sp.GetRequiredService<ILogger<CachedEventService>>()));
 builder.Services.AddScoped<ISeatService, SeatService>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddScoped<IPaymentGateway, MockPaymentGateway>();
