@@ -14,6 +14,11 @@ using TicketingApi.Infrastructure.Data;
 using TicketingApi.Infrastructure.Services;
 using TicketingApi.Application.Payments;
 using TicketingApi.Infrastructure.Payments;
+using Hangfire;
+using Hangfire.SqlServer;
+using TicketingApi.Application.Notifications;
+using TicketingApi.Infrastructure.Jobs;
+using TicketingApi.Infrastructure.Notifications;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -59,6 +64,19 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 builder.Services.AddAuthorization();
 
+builder.Services.AddScoped<IEmailSender, LoggingEmailSender>();
+builder.Services.AddScoped<INotificationQueue, HangfireNotificationQueue>();
+builder.Services.AddScoped<BookingConfirmationJob>();
+builder.Services.AddScoped<ExpireHoldsJob>();
+builder.Services.AddScoped<CleanupRefreshTokensJob>();
+
+builder.Services.AddHangfire(config => config
+    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+    .UseSimpleAssemblyNameTypeSerializer()
+    .UseRecommendedSerializerSettings()
+    .UseSqlServerStorage(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddHangfireServer();
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -76,5 +94,14 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseHangfireDashboard("/hangfire");
+}
+
+var recurring = app.Services.GetRequiredService<IRecurringJobManager>();
+recurring.AddOrUpdate<ExpireHoldsJob>("expire-holds", j => j.RunAsync(), Cron.Minutely());
+recurring.AddOrUpdate<CleanupRefreshTokensJob>("cleanup-refresh-tokens", j => j.RunAsync(), Cron.Daily());
 
 app.Run();

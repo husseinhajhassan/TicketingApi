@@ -11,6 +11,7 @@ Users browse events, hold a seat for 10 minutes, then pay (mock gateway) to conf
 - Seat reservation with a 10-minute hold, payment and cancellation
 - Double-booking protection, proven by a concurrency test
 - FluentValidation and a global exception handler (ProblemDetails responses)
+- Background jobs (Hangfire): expire stale holds every minute, queue confirmation emails, clean up old refresh tokens
 
 ## Tech stack
 ASP.NET Core Web API, EF Core, SQL Server, FluentValidation, BCrypt, JWT Bearer, xUnit
@@ -29,6 +30,7 @@ Layered solution under `src/`:
 - **Refresh tokens:** single-use and rotated. Only a SHA-256 hash is stored.
 - **Authorization:** ownership checks live in the service layer, not the controllers.
 - **Payments:** `IPaymentGateway` is an interface, so the mock can be replaced by a real provider. Token `tok_success` succeeds and any other token is declined.
+- **Background jobs:** Hangfire stores jobs in SQL Server. Emails are queued after the payment commits, so a slow or failing email never blocks or breaks a payment. The expiry job is one bulk UPDATE, and `RowVersion` makes a concurrent payment fail safely instead of confirming an expired hold.
 
 ## Running locally
 Requirements: .NET 10 SDK, SQL Server LocalDB (comes with Visual Studio).
@@ -43,6 +45,7 @@ Requirements: .NET 10 SDK, SQL Server LocalDB (comes with Visual Studio).
    dotnet ef database update --project src/TicketingApi.Infrastructure --startup-project src/TicketingApi.Api
    ```
 4. Run the API and open `/openapi/v1.json`, or use `src/TicketingApi.Api/TicketingApi.Api.http`.
+5. In Development, the Hangfire dashboard is at `/hangfire`. It shows the recurring jobs and the background jobs that have run.
 
 New users register as Customers. To create an organizer, update the role in the database:
 ```sql
@@ -71,7 +74,7 @@ dotnet test
 The concurrency test uses a separate `TicketingDb_Tests` LocalDB database.
 
 ## Roadmap
-- [ ] Background jobs (Hangfire): expire old holds, confirmation emails
+- [x] Background jobs (Hangfire): expire old holds, confirmation emails
 - [ ] Redis caching and rate limiting
 - [ ] Serilog logging
 - [ ] More unit and integration tests

@@ -44,7 +44,7 @@ Content-Type: application/json
 ###
 
 @token1 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjUiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJjdXN0b21lcjJAdGVzdC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJDdXN0b21lciIsImV4cCI6MTc5NjQxNzA1MywiaXNzIjoiVGlja2V0aW5nQXBpIiwiYXVkIjoiVGlja2V0aW5nQXBpQ2xpZW50cyJ9.6v27cX6Lq2I6kK3rOX-l_KH1e6G3lBEIX2v6h-IPFaE
-@token2 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjUiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJjdXN0b21lcjJAdGVzdC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJDdXN0b21lciIsImV4cCI6MTc5NjQxNTA2NywiaXNzIjoiVGlja2V0aW5nQXBpIiwiYXVkIjoiVGlja2V0aW5nQXBpQ2xpZW50cyJ9.AHEeiBVqZjssrFJuKRqwAt7kBjAe_eqfzEPZokqdlIk
+@token2 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjUiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJjdXN0b21lcjJAdGVzdC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJDdXN0b21lciIsImV4cCI6MTc5NjY3NDQ5NywiaXNzIjoiVGlja2V0aW5nQXBpIiwiYXVkIjoiVGlja2V0aW5nQXBpQ2xpZW50cyJ9.736Ce-OZdw6kGLJRmH4uIapQ1-J86OZgv8Nkxoh8Vvw
 
 POST {{host}}/api/venues
 Content-Type: application/json
@@ -92,11 +92,11 @@ GET {{host}}/api/venues/1/seats
 
 POST {{host}}/api/reservations
 Content-Type: application/json
-Authorization: Bearer {{token1}}
+Authorization: Bearer {{token2}}
 
 {
   "eventId": 5,
-  "seatId": 11
+  "seatId": 21
 }
 
 ###
@@ -106,12 +106,12 @@ Authorization: Bearer {{token1}}
 
 ###
 
-POST {{host}}/api/reservations/10/pay
+POST {{host}}/api/reservations/17/pay
 Content-Type: application/json
-Authorization: Bearer {{token1}}
+Authorization: Bearer {{token2}}
 
 {
-  "paymentToken": "tok_success"
+  "paymentToken": "tok_fail"
 }
 
 ###

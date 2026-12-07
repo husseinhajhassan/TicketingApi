@@ -6,6 +6,7 @@ using TicketingApi.Application.Common;
 using TicketingApi.Application.Payments;
 using TicketingApi.Domain.Entities;
 using TicketingApi.Infrastructure.Data;
+using TicketingApi.Application.Notifications;
 
 namespace TicketingApi.Infrastructure.Services
 {
@@ -13,11 +14,13 @@ namespace TicketingApi.Infrastructure.Services
     {
         private readonly AppDbContext _db;
         private readonly IPaymentGateway _gateway;
+        private readonly INotificationQueue _notifications;
 
-        public PaymentService(AppDbContext db, IPaymentGateway gateway)
+        public PaymentService(AppDbContext db, IPaymentGateway gateway, INotificationQueue notifications)
         {
             _db = db;
             _gateway = gateway;
+            _notifications = notifications;
         }
 
         public async Task<(ServiceResult Result, PaymentDto? Payment)> PayAsync(
@@ -67,6 +70,9 @@ namespace TicketingApi.Infrastructure.Services
                 // The reservation changed under us (double pay, cancel, or expiry).
                 return (ServiceResult.Conflict, null);
             }
+
+            if (charge.Succeeded)
+                _notifications.QueueBookingConfirmation(reservation.Id);
 
             var dto = new PaymentDto(payment.Id, reservation.Id, amount,
                 payment.Status.ToString(), reservation.Status.ToString());
