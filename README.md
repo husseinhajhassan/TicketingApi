@@ -75,7 +75,8 @@ UPDATE Users SET Role = 'Organizer' WHERE Email = 'you@example.com';
 ```
 dotnet test
 ```
-The concurrency test uses a separate `TicketingDb_Tests` LocalDB database.
+- Unit tests: validators, JWT creation, Redis cache wrapper (Moq)
+- Database tests against LocalDB (built from the real migrations): payment flow, plus concurrency tests for double-booking a seat and double-paying a reservation
 
 ## Roadmap
 - [x] Background jobs (Hangfire): expire old holds, confirmation emails
