@@ -77,12 +77,13 @@ dotnet test
 ```
 - Unit tests: validators, JWT creation, Redis cache wrapper (Moq)
 - Database tests against LocalDB (built from the real migrations): payment flow, plus concurrency tests for double-booking a seat and double-paying a reservation
+- HTTP integration tests (`WebApplicationFactory`): auth, roles, ownership rules, cache invalidation and the full reserve, pay and email flow, using the real middleware pipeline
 
 ## Roadmap
 - [x] Background jobs (Hangfire): expire old holds, confirmation emails
 - [x] Redis caching and rate limiting
 - [ ] Serilog logging
-- [ ] More unit and integration tests
+- [x] More unit and integration tests
 - [ ] Docker and docker-compose
 - [ ] GitHub Actions CI
 - [ ] Azure deployment, with a live link here

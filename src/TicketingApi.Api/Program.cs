@@ -84,13 +84,18 @@ builder.Services.AddScoped<BookingConfirmationJob>();
 builder.Services.AddScoped<ExpireHoldsJob>();
 builder.Services.AddScoped<CleanupRefreshTokensJob>();
 
-builder.Services.AddHangfire(config => config
-    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
-    .UseSimpleAssemblyNameTypeSerializer()
-    .UseRecommendedSerializerSettings()
-    .UseSqlServerStorage(builder.Configuration.GetConnectionString("DefaultConnection")));
-builder.Services.AddHangfireServer();
+if (!builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddHangfire(config => config
+        .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+        .UseSimpleAssemblyNameTypeSerializer()
+        .UseRecommendedSerializerSettings()
+        .UseSqlServerStorage(builder.Configuration.GetConnectionString("DefaultConnection")));
+    builder.Services.AddHangfireServer();
+}
 
+var authLimit = builder.Configuration.GetValue("RateLimiting:AuthPermitLimit", 5);
+var bookingLimit = builder.Configuration.GetValue("RateLimiting:BookingPermitLimit", 10);
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -100,7 +105,7 @@ builder.Services.AddRateLimiter(options =>
             httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 5,
+                PermitLimit = authLimit,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             }));
@@ -111,7 +116,7 @@ builder.Services.AddRateLimiter(options =>
                 ?? httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 10,
+                PermitLimit = bookingLimit,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             }));
@@ -142,8 +147,12 @@ if (app.Environment.IsDevelopment())
     app.UseHangfireDashboard("/hangfire");
 }
 
-var recurring = app.Services.GetRequiredService<IRecurringJobManager>();
-recurring.AddOrUpdate<ExpireHoldsJob>("expire-holds", j => j.RunAsync(), Cron.Minutely());
-recurring.AddOrUpdate<CleanupRefreshTokensJob>("cleanup-refresh-tokens", j => j.RunAsync(), Cron.Daily());
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    var recurring = app.Services.GetRequiredService<IRecurringJobManager>();
+    recurring.AddOrUpdate<ExpireHoldsJob>("expire-holds", j => j.RunAsync(), Cron.Minutely());
+    recurring.AddOrUpdate<CleanupRefreshTokensJob>("cleanup-refresh-tokens", j => j.RunAsync(), Cron.Daily());
+}
 
 app.Run();
+public partial class Program { }
